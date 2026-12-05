@@ -1,0 +1,2255 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Higgsfield Studio · Generador de Video</title>
+<style>
+  :root {
+    --bg: #f4f6f5;
+    --bg-subtle: #e9eeec;
+    --panel: #ffffff;
+    --panel-hover: #f9fbfa;
+    --ink: #131c1a;
+    --muted: #5a6a65;
+    --line: #d8e0dd;
+    --line-strong: #bcc8c3;
+    --accent: #0d7a67;
+    --accent-hover: #0a6354;
+    --accent-soft: rgba(13, 122, 103, 0.11);
+    --accent-ink: #ffffff;
+    --err: #c23026;
+    --err-soft: rgba(194, 48, 38, 0.11);
+    --warn: #b4690e;
+    --warn-soft: rgba(180, 105, 14, 0.12);
+    --ok: #0d7a67;
+    --ok-soft: rgba(13, 122, 103, 0.12);
+    --shadow-sm: 0 1px 2px rgba(16, 24, 22, 0.05);
+    --shadow-md: 0 8px 24px rgba(16, 24, 22, 0.06);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0c1110;
+    --bg-subtle: #141c1a;
+    --panel: #161f1d;
+    --panel-hover: #1c2724;
+    --ink: #edf3f1;
+    --muted: #93a6a0;
+    --line: #263330;
+    --line-strong: #374a45;
+    --accent: #32c5a9;
+    --accent-hover: #49d6ba;
+    --accent-soft: rgba(50, 197, 169, 0.14);
+    --accent-ink: #05201a;
+    --err: #ff7b72;
+    --err-soft: rgba(255, 123, 114, 0.14);
+    --warn: #f0b44c;
+    --warn-soft: rgba(240, 180, 76, 0.14);
+    --ok: #32c5a9;
+    --ok-soft: rgba(50, 197, 169, 0.14);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--panel) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #2563eb);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .model-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .model-pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .icon-btn {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .icon-btn:hover {
+    background: var(--bg-subtle);
+    border-color: var(--line-strong);
+  }
+
+  /* Main layout */
+  main {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 24px 24px 64px;
+    display: grid;
+    gap: 24px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; padding: 18px 16px 48px; }
+    .topbar-inner { padding: 12px 16px; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--bg-subtle);
+    color: var(--muted);
+  }
+  .badge.accent {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .field-group {
+    margin-top: 20px;
+  }
+  .field-group:first-child {
+    margin-top: 0;
+  }
+  label.field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin: 0 0 8px;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 6px;
+  }
+
+  input, select, textarea, button {
+    font: inherit;
+    color: inherit;
+  }
+  input[type=text], input[type=url], input[type=number], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  input[type=text]:focus, input[type=url]:focus, input[type=number]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--panel);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 104px;
+    line-height: 1.5;
+  }
+  button:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Dropzone */
+  #drop {
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: 22px 16px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg);
+    transition: border-color 0.18s, background 0.18s, transform 0.15s;
+  }
+  #drop:hover, #drop.over {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  #drop.disabled {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .drop-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 8px;
+    border-radius: 10px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+  }
+  .drop-title {
+    font-weight: 600;
+    font-size: 0.94rem;
+    color: var(--ink);
+  }
+  .drop-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* URL adder */
+  .url-adder {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .url-adder input {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+  }
+  .btn-secondary {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-secondary:hover {
+    background: var(--bg-subtle);
+    border-color: var(--line-strong);
+  }
+  .btn-ghost-danger {
+    border: 0;
+    background: transparent;
+    color: var(--err);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .btn-ghost-danger:hover {
+    background: var(--err-soft);
+  }
+
+  /* Image Gallery Grid */
+  .gallery-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding: 2px;
+  }
+  .gallery:empty { display: none; }
+  .thumb {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg-subtle);
+    group: thumb;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .thumb.uploading img { opacity: 0.45; }
+  .thumb.error { border-color: var(--err); }
+  .thumb-idx {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+  }
+  .thumb-del {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    opacity: 0.85;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .thumb-del:hover { background: var(--err); opacity: 1; }
+  .thumb-controls {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    right: 4px;
+    display: flex;
+    justify-content: space-between;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .thumb:hover .thumb-controls, .thumb:focus-within .thumb-controls {
+    opacity: 1;
+  }
+  .thumb-move {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-size: 11px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .thumb-move:hover { background: var(--accent); }
+  .thumb-move:disabled { opacity: 0.25; cursor: default; }
+  .thumb-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.52);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 6px;
+    text-align: center;
+  }
+  .thumb-retry {
+    border: 0;
+    border-radius: 6px;
+    background: var(--err);
+    color: #fff;
+    padding: 3px 8px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Aspect Ratio Picker */
+  .ratio-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 560px) {
+    .ratio-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .ratio-btn {
+    border: 1.5px solid var(--line);
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 10px 6px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .ratio-btn:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .ratio-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .ratio-box-wrap {
+    height: 22px;
+    display: grid;
+    place-items: center;
+  }
+  .ratio-box {
+    border: 2px solid currentColor;
+    border-radius: 3px;
+  }
+
+  /* Controls row (Duration + Resolution) */
+  .controls-row {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 560px) {
+    .controls-row { grid-template-columns: 1fr; }
+  }
+  .duration-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 7px 12px;
+  }
+  .duration-wrap input[type=range] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .duration-wrap input[type=number] {
+    width: 62px;
+    padding: 4px 6px;
+    text-align: center;
+    font-weight: 700;
+    background: var(--panel);
+  }
+  .seg-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+  }
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    border-radius: 6px;
+    padding: 7px 6px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn.active {
+    background: var(--panel);
+    color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Advanced options */
+  details.advanced {
+    margin-top: 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    padding: 10px 14px;
+  }
+  details.advanced summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--muted);
+    user-select: none;
+  }
+  details.advanced[open] summary {
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+  pre.payload-preview {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    overflow-x: auto;
+    max-height: 180px;
+    color: var(--muted);
+  }
+
+  /* Primary submit button */
+  button.primary {
+    margin-top: 20px;
+    width: 100%;
+    padding: 13px 18px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+    font-size: 0.98rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s, transform 0.1s, opacity 0.15s;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  button.primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+  button.primary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  button.primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .alert-msg {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: none;
+  }
+  .alert-msg.show { display: block; }
+  .alert-msg.err { background: var(--err-soft); color: var(--err); }
+  .alert-msg.warn { background: var(--warn-soft); color: var(--warn); }
+
+  /* Results column */
+  .results-panel {
+    position: sticky;
+    top: 76px;
+  }
+  @media (max-width: 960px) {
+    .results-panel { position: static; }
+  }
+  .empty {
+    color: var(--muted);
+    border: 1.5px dashed var(--line);
+    border-radius: var(--radius-md);
+    padding: 40px 20px;
+    text-align: center;
+    background: var(--bg);
+  }
+  .empty-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+  .empty p { margin: 4px 0 0; font-size: 0.86rem; }
+
+  .job {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 15px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+  .job:last-child { margin-bottom: 0; }
+  .job-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--bg-subtle);
+    color: var(--muted);
+  }
+  .status-pill.queued, .status-pill.in_progress {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  .status-pill.queued::before, .status-pill.in_progress::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+  .status-pill.completed { background: var(--ok-soft); color: var(--ok); }
+  .status-pill.failed, .status-pill.error, .status-pill.nsfw, .status-pill.canceled {
+    background: var(--err-soft);
+    color: var(--err);
+  }
+  .job-time {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .job-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .chip {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .job-prompt {
+    font-size: 0.9rem;
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+  }
+  .job-refs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 10px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .job-refs img {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .job-refs-more {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  video {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    background: #000;
+    display: block;
+    max-height: 360px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 0.85rem;
+  }
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .action-btn:hover {
+    background: var(--bg-subtle);
+    border-color: var(--line-strong);
+  }
+  .saved-note {
+    font-size: 0.8rem;
+    color: var(--ok);
+    font-weight: 500;
+  }
+  .err-detail {
+    font-size: 0.8rem;
+    color: var(--err);
+    background: var(--err-soft);
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    overflow-wrap: anywhere;
+  }
+
+  /* Model Preset Selector */
+  .model-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 5px;
+  }
+  @media (max-width: 560px) {
+    .model-tabs { grid-template-columns: 1fr; }
+  }
+  .model-tab {
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .model-tab:hover {
+    background: var(--panel-hover);
+  }
+  .model-tab.active {
+    background: var(--panel);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+  .model-tab-name {
+    display: block;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+  .model-tab.active .model-tab-name {
+    color: var(--accent);
+  }
+  .model-tab-desc {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Video Dropzone & List */
+  #videoDrop {
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg);
+    transition: border-color 0.18s, background 0.18s;
+  }
+  #videoDrop:hover, #videoDrop.over {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  #videoDrop.disabled {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .video-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .video-list:empty { display: none; }
+  .video-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .video-item.error { border-color: var(--err); }
+  .video-thumb {
+    width: 72px;
+    height: 46px;
+    border-radius: 6px;
+    background: #000;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .video-meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .video-name {
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .video-sub {
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .video-item.error .video-sub { color: var(--err); }
+  .video-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .video-opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .video-opt-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .field-dimmed {
+    opacity: 0.52;
+  }
+
+  /* Job Timer & Estimated Countdown */
+  .job-timer {
+    margin: 8px 0 10px;
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  .timer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-elapsed {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .timer-eta {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .timer-eta.overtime {
+    color: var(--warn);
+  }
+  .timer-eta.done {
+    color: var(--ok);
+  }
+  .progress-track {
+    margin-top: 7px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.6s ease;
+  }
+  .progress-fill.overtime {
+    background: var(--warn);
+  }
+  .progress-fill.failed {
+    background: var(--err);
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">H</div>
+      <div>
+        <div class="brand-title">Higgsfield Studio</div>
+        <div class="brand-sub">Generador local Reference-to-Video</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="model-pill" id="topbarModelPill"><span class="dot"></span><span id="topbarModelName">Seedance 2.5</span></span>
+      <button class="icon-btn" id="themeToggle" type="button" title="Cambiar tema">Tema</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Panel izquierdo: Configuración y envío -->
+  <section class="card" aria-labelledby="t">
+    <div class="section-head">
+      <h1 class="section-title" id="t">Crear video</h1>
+      <span class="badge accent" id="imgCounter">0 / 30 imágenes</span>
+    </div>
+
+    <!-- 0. Selector de modelo -->
+    <div class="field-group">
+      <label class="field-label">
+        <span>Modelo</span>
+        <span style="font-weight:400;color:var(--muted);font-size:0.8rem">Ajusta el endpoint automáticamente</span>
+      </label>
+      <div class="model-tabs" id="modelTabs" role="radiogroup" aria-label="Seleccionar modelo">
+        <button type="button" class="model-tab active" data-model="seedance" role="radio" aria-checked="true">
+          <span class="model-tab-name">Seedance 2.5</span>
+          <span class="model-tab-desc">Reference-to-Video (1–30 imágenes)</span>
+        </button>
+        <button type="button" class="model-tab" data-model="genjutsu-object-swap" role="radio" aria-checked="false">
+          <span class="model-tab-name">Genjutsu · Object Swap</span>
+          <span class="model-tab-desc">Video fuente + 1–8 imágenes de objeto</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 1. Videos de referencia (video_url) -->
+    <div class="field-group" id="videoSection">
+      <label class="field-label" for="videoDrop">
+        <span>Videos de referencia (<code>video_url</code>)</span>
+        <span class="badge" id="videoBadge">Opcional</span>
+      </label>
+
+      <div id="videoDrop" tabindex="0" role="button" aria-label="Subir video de referencia">
+        <div class="drop-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="23 7 16 12 23 17 23 7"/>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+          </svg>
+        </div>
+        <div class="drop-title">Arrastra tu(s) video(s) aquí o haz clic para seleccionarlos</div>
+        <div class="drop-sub">MP4, MOV o WebM · Para Object Swap usa un video de 4s a 30s</div>
+      </div>
+      <input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm" multiple hidden>
+
+      <div class="url-adder">
+        <input id="videoUrlInput" type="url" placeholder="…o pega una o varias URLs públicas de video (https://…mp4)">
+        <button class="btn-secondary" id="addVideoUrlBtn" type="button">+ Agregar video</button>
+      </div>
+
+      <div class="video-opt-row">
+        <label title="Genjutsu Object Swap espera un string; activa esto si un endpoint requiere array []">
+          <input type="checkbox" id="videoAsArray">
+          <span>Forzar <code>video_url</code> como array <code>[]</code></span>
+        </label>
+        <button class="btn-ghost-danger" id="clearVideos" type="button" style="display:none">Quitar videos</button>
+      </div>
+
+      <div class="alert-msg warn" id="vidWarn" role="status"></div>
+      <div class="video-list" id="videoList" aria-live="polite"></div>
+    </div>
+
+    <!-- 2. Imágenes de referencia -->
+    <div class="field-group">
+      <label class="field-label" for="drop">
+        <span>Imágenes de referencia</span>
+        <span style="font-weight:400;color:var(--muted);font-size:0.8rem">Se envían en orden como <code>image_urls</code></span>
+      </label>
+
+      <div id="drop" tabindex="0" role="button" aria-label="Subir hasta 30 imágenes">
+        <div class="drop-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="drop-title">Arrastra tus imágenes aquí o haz clic para seleccionarlas</div>
+        <div class="drop-sub">Hasta 30 imágenes · JPG, PNG, WebP o GIF · Puedes agregar en varios lotes</div>
+      </div>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+
+      <div class="url-adder">
+        <input id="urlInput" type="url" placeholder="…o pega una o varias URLs públicas (https://…) y pulsa Agregar">
+        <button class="btn-secondary" id="addUrlBtn" type="button">+ Agregar URL</button>
+      </div>
+
+      <div class="alert-msg warn" id="upWarn" role="status"></div>
+
+      <div class="gallery-bar" id="galleryBar" style="display:none">
+        <span id="upSummary"></span>
+        <button class="btn-ghost-danger" id="clearImgs" type="button">Quitar todas</button>
+      </div>
+      <div class="gallery" id="gallery" aria-live="polite"></div>
+    </div>
+
+    <!-- 2. Prompt -->
+    <div class="field-group">
+      <label class="field-label" for="prompt">
+        <span>Prompt</span>
+        <span id="charCount" style="font-weight:400;color:var(--muted);font-size:0.8rem">0 caracteres</span>
+      </label>
+      <textarea id="prompt" placeholder="Describe la escena, movimiento de cámara y cómo usar las imágenes de referencia. Ej: Plano cinematográfico siguiendo al personaje con luz dorada de atardecer, manteniendo el vestuario y estilo de las referencias."></textarea>
+    </div>
+
+    <!-- 3. Aspect Ratio -->
+    <div class="field-group" id="ratioSection">
+      <label class="field-label">
+        <span>Relación de aspecto (<code>aspect_ratio</code>)</span>
+        <span class="badge" id="ratioLabel">16:9</span>
+      </label>
+      <div class="ratio-grid" id="ratioGrid" role="radiogroup" aria-label="Relación de aspecto">
+        <button type="button" class="ratio-btn active" data-ratio="16:9" aria-checked="true" role="radio">
+          <span class="ratio-box-wrap"><span class="ratio-box" style="width:26px;height:15px"></span></span>
+          <span>16:9</span>
+        </button>
+        <button type="button" class="ratio-btn" data-ratio="9:16" aria-checked="false" role="radio">
+          <span class="ratio-box-wrap"><span class="ratio-box" style="width:13px;height:22px"></span></span>
+          <span>9:16</span>
+        </button>
+        <button type="button" class="ratio-btn" data-ratio="1:1" aria-checked="false" role="radio">
+          <span class="ratio-box-wrap"><span class="ratio-box" style="width:18px;height:18px"></span></span>
+          <span>1:1</span>
+        </button>
+        <button type="button" class="ratio-btn" data-ratio="4:3" aria-checked="false" role="radio">
+          <span class="ratio-box-wrap"><span class="ratio-box" style="width:22px;height:16px"></span></span>
+          <span>4:3</span>
+        </button>
+        <button type="button" class="ratio-btn" data-ratio="3:4" aria-checked="false" role="radio">
+          <span class="ratio-box-wrap"><span class="ratio-box" style="width:15px;height:20px"></span></span>
+          <span>3:4</span>
+        </button>
+        <button type="button" class="ratio-btn" data-ratio="21:9" aria-checked="false" role="radio">
+          <span class="ratio-box-wrap"><span class="ratio-box" style="width:30px;height:13px"></span></span>
+          <span>21:9</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. Duración y Resolución -->
+    <div class="field-group controls-row">
+      <div id="durationField">
+        <label class="field-label" for="duration">
+          <span>Duración (segundos)</span>
+          <span style="font-weight:400;color:var(--muted);font-size:0.78rem">4s – 30s</span>
+        </label>
+        <div class="duration-wrap">
+          <input id="durationRange" type="range" min="4" max="30" value="5" aria-label="Deslizador de duración">
+          <input id="duration" type="number" min="4" max="30" value="5">
+        </div>
+      </div>
+      <div>
+        <label class="field-label">
+          <span>Resolución</span>
+        </label>
+        <div class="seg-group" id="resGroup" role="radiogroup" aria-label="Resolución">
+          <button type="button" class="seg-btn" data-res="480p" role="radio" aria-checked="false">480p</button>
+          <button type="button" class="seg-btn active" data-res="720p" role="radio" aria-checked="true">720p</button>
+          <button type="button" class="seg-btn" data-res="1080p" role="radio" aria-checked="false">1080p</button>
+        </div>
+      </div>
+    </div>
+    <div class="hint" id="modelFormatHint" style="display:none">Genjutsu Object Swap hereda la duración y relación de aspecto del video de referencia.</div>
+
+    <!-- 5. Opciones avanzadas -->
+    <details class="advanced">
+      <summary>Opciones avanzadas y vista previa del payload</summary>
+      <div class="field-group" style="margin-top:4px">
+        <label class="field-label" for="endpoint">ID del endpoint</label>
+        <input id="endpoint" type="text" value="bytedance/seedance-2.5/reference-to-video">
+        <div class="hint">Configurado por defecto para Seedance 2.5 Reference-to-Video.</div>
+      </div>
+      <div class="field-group" style="margin-top:14px">
+        <label class="field-label" for="extra">Parámetros extra (JSON opcional)</label>
+        <textarea id="extra" style="min-height:70px" placeholder='{"generate_audio": true, "bitrate_mode": "high"}'></textarea>
+        <div class="hint">Se mezclan con el payload principal y tienen prioridad.</div>
+      </div>
+      <div class="field-group" style="margin-top:14px">
+        <label class="field-label">Payload que se enviará</label>
+        <pre class="payload-preview" id="payloadPreview">{}</pre>
+      </div>
+    </details>
+
+    <button class="primary" id="go" type="button">
+      <span>Generar video</span>
+    </button>
+    <div class="alert-msg err" id="formErr" role="alert"></div>
+  </section>
+
+  <!-- Panel derecho: Resultados -->
+  <section class="card results-panel" aria-labelledby="r">
+    <div class="section-head">
+      <h2 class="section-title" id="r">Resultados</h2>
+      <span class="badge" id="jobCount">0 videos</span>
+    </div>
+    <div id="jobs">
+      <div class="empty" id="empty">
+        <div class="empty-icon" aria-hidden="true">🎬</div>
+        <strong>Aún no hay generaciones en esta sesión</strong>
+        <p>Sube entre 1 y 30 imágenes de referencia, escribe tu prompt y configura el formato para comenzar.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const MAX_IMAGES = 30;
+const MAX_VIDEOS = 5;
+const ALLOWED_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']);
+const ALLOWED_VIDEO_TYPES = new Set(['video/mp4', 'video/quicktime', 'video/webm']);
+const UPLOAD_CONCURRENCY = 4;
+
+const MODEL_PRESETS = {
+  seedance: {
+    label: 'Seedance 2.5',
+    endpoint: 'bytedance/seedance-2.5/reference-to-video',
+    maxImages: 30,
+    requiresVideo: false,
+    requiresPrompt: true,
+    usesFormatControls: true,
+  },
+  'genjutsu-object-swap': {
+    label: 'Genjutsu · Object Swap',
+    endpoint: 'higgsfield/genjutsu/object-swap/v1.0',
+    maxImages: 8,
+    requiresVideo: true,
+    requiresPrompt: false,
+    usesFormatControls: false,
+  },
+};
+
+// ---------- Estado ----------
+let selectedModel = 'seedance';
+let images = []; // { id, previewUrl, publicUrl, status: 'uploading'|'done'|'error', errorMsg, file, isObjectUrl }
+let videos = []; // { id, name, previewUrl, publicUrl, status: 'uploading'|'done'|'error', errorMsg, file, isObjectUrl }
+let selectedRatio = '16:9';
+let selectedRes = '720p';
+let totalJobs = 0;
+
+// ---------- Tema claro / oscuro ----------
+(function initTheme() {
+  const saved = localStorage.getItem('hf-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const theme = saved || (prefersDark ? 'dark' : 'light');
+  applyTheme(theme);
+  $('themeToggle').onclick = () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('hf-theme', next);
+    applyTheme(next);
+  };
+})();
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('themeToggle').textContent = t === 'dark' ? '☀️ Claro' : '🌙 Oscuro';
+}
+
+// ---------- Helpers UI ----------
+function showWarn(msg) {
+  const el = $('upWarn');
+  if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function showVidWarn(msg) {
+  const el = $('vidWarn');
+  if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function showFormErr(msg) {
+  const el = $('formErr');
+  if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function getCurrentPreset() {
+  return MODEL_PRESETS[selectedModel] || MODEL_PRESETS.seedance;
+}
+
+function buildPayload(extraObj = {}) {
+  const preset = getCurrentPreset();
+  const image_urls = images.filter(i => i.status === 'done' && i.publicUrl).map(i => i.publicUrl);
+  const video_urls = videos.filter(v => v.status === 'done' && v.publicUrl).map(v => v.publicUrl);
+  const forceArray = $('videoAsArray').checked;
+
+  const payload = {};
+  if (video_urls.length > 0) {
+    payload.video_url = (forceArray || video_urls.length > 1) ? video_urls : video_urls[0];
+  } else if (forceArray) {
+    payload.video_url = [];
+  }
+
+  payload.image_urls = image_urls;
+
+  const prompt = $('prompt').value.trim();
+  if (prompt || preset.requiresPrompt) {
+    payload.prompt = prompt;
+  }
+
+  if (preset.usesFormatControls) {
+    payload.duration = Math.max(4, Math.min(30, Math.round(Number($('duration').value) || 5)));
+    payload.resolution = selectedRes;
+    payload.aspect_ratio = selectedRatio;
+  } else {
+    payload.resolution = selectedRes;
+  }
+
+  return { ...payload, ...extraObj };
+}
+
+function updatePayloadPreview() {
+  let extra = {};
+  const rawExtra = $('extra').value.trim();
+  if (rawExtra) {
+    try { extra = JSON.parse(rawExtra); } catch { /* ignore while typing */ }
+  }
+  $('payloadPreview').textContent = JSON.stringify(buildPayload(extra), null, 2);
+}
+
+// ---------- Selector de Modelo ----------
+function applyModelPreset(modelKey) {
+  const preset = MODEL_PRESETS[modelKey];
+  if (!preset) return;
+  selectedModel = modelKey;
+  $('endpoint').value = preset.endpoint;
+  $('topbarModelName').textContent = preset.label;
+
+  $('modelTabs').querySelectorAll('.model-tab').forEach(btn => {
+    const active = btn.dataset.model === modelKey;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-checked', String(active));
+  });
+
+  const vBadge = $('videoBadge');
+  if (preset.requiresVideo) {
+    vBadge.textContent = 'Requerido';
+    vBadge.classList.add('accent');
+  } else {
+    vBadge.textContent = videos.length ? `${videos.length} video${videos.length > 1 ? 's' : ''}` : 'Opcional';
+    vBadge.classList.toggle('accent', videos.length > 0);
+  }
+
+  $('ratioSection').classList.toggle('field-dimmed', !preset.usesFormatControls);
+  $('durationField').classList.toggle('field-dimmed', !preset.usesFormatControls);
+  $('modelFormatHint').style.display = preset.usesFormatControls ? 'none' : 'block';
+
+  $('imgCounter').textContent = `${images.length} / ${preset.maxImages} imágenes`;
+  updatePayloadPreview();
+}
+
+$('modelTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.model-tab');
+  if (!btn) return;
+  applyModelPreset(btn.dataset.model);
+});
+
+$('endpoint').addEventListener('input', () => {
+  const val = $('endpoint').value.trim();
+  const match = Object.entries(MODEL_PRESETS).find(([, p]) => p.endpoint === val);
+  if (match) {
+    selectedModel = match[0];
+    $('topbarModelName').textContent = match[1].label;
+  } else {
+    $('topbarModelName').textContent = val || 'Personalizado';
+  }
+});
+
+// ---------- Videos de referencia (video_url) ----------
+const videoDrop = $('videoDrop');
+const videoFileInput = $('videoFile');
+
+videoDrop.onclick = () => { if (videos.length < MAX_VIDEOS) videoFileInput.click(); };
+videoDrop.onkeydown = (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && videos.length < MAX_VIDEOS) {
+    e.preventDefault();
+    videoFileInput.click();
+  }
+};
+['dragover', 'dragenter'].forEach(ev => videoDrop.addEventListener(ev, e => {
+  e.preventDefault();
+  if (videos.length < MAX_VIDEOS) videoDrop.classList.add('over');
+}));
+['dragleave', 'drop'].forEach(ev => videoDrop.addEventListener(ev, e => {
+  e.preventDefault();
+  videoDrop.classList.remove('over');
+}));
+videoDrop.addEventListener('drop', e => {
+  if (e.dataTransfer.files?.length) handleVideoFiles(Array.from(e.dataTransfer.files));
+});
+videoFileInput.onchange = () => {
+  if (videoFileInput.files?.length) handleVideoFiles(Array.from(videoFileInput.files));
+  videoFileInput.value = '';
+};
+
+async function handleVideoFiles(fileList) {
+  showVidWarn('');
+  showFormErr('');
+  const remaining = MAX_VIDEOS - videos.length;
+  if (remaining <= 0) {
+    showVidWarn(`Ya alcanzaste el límite de ${MAX_VIDEOS} videos.`);
+    return;
+  }
+
+  const validFiles = [];
+  let rejectedType = 0;
+  for (const f of fileList) {
+    if (ALLOWED_VIDEO_TYPES.has(f.type)) validFiles.push(f);
+    else rejectedType++;
+  }
+
+  const toUpload = validFiles.slice(0, remaining);
+  const notices = [];
+  if (rejectedType > 0) notices.push(`${rejectedType} archivo(s) ignorado(s): usa MP4, MOV o WebM.`);
+  if (validFiles.length > remaining) notices.push(`Solo se agregaron ${toUpload.length} video(s) por el límite de ${MAX_VIDEOS}.`);
+  if (notices.length) showVidWarn(notices.join(' '));
+  if (!toUpload.length) return;
+
+  const newItems = toUpload.map((file) => ({
+    id: crypto.randomUUID(),
+    name: file.name,
+    previewUrl: URL.createObjectURL(file),
+    publicUrl: '',
+    status: 'uploading',
+    errorMsg: '',
+    file,
+    isObjectUrl: true,
+  }));
+
+  videos.push(...newItems);
+  renderVideos();
+
+  for (const item of newItems) {
+    await uploadSingleVideo(item);
+  }
+}
+
+async function uploadSingleVideo(item) {
+  item.status = 'uploading';
+  item.errorMsg = '';
+  renderVideos();
+  try {
+    const r = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': item.file.type },
+      body: item.file,
+    });
+    const d = await r.json();
+    if (!r.ok || !d.public_url) throw new Error(d.error || d.message || JSON.stringify(d));
+    item.publicUrl = d.public_url;
+    item.status = 'done';
+  } catch (e) {
+    item.status = 'error';
+    item.errorMsg = e.message;
+  }
+  renderVideos();
+}
+
+function addVideoUrlsFromInput() {
+  showVidWarn('');
+  showFormErr('');
+  const raw = $('videoUrlInput').value.trim();
+  if (!raw) return;
+
+  const candidates = raw.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
+  const valid = candidates.filter(u => /^https?:\/\/.+/i.test(u));
+  if (!valid.length) {
+    showVidWarn('Pega al menos una URL válida que empiece con https://');
+    return;
+  }
+
+  const remaining = MAX_VIDEOS - videos.length;
+  if (remaining <= 0) {
+    showVidWarn(`Ya alcanzaste el límite de ${MAX_VIDEOS} videos.`);
+    return;
+  }
+
+  const toAdd = valid.slice(0, remaining);
+  if (valid.length > remaining) {
+    showVidWarn(`Solo se agregaron ${toAdd.length} URL(s) por el límite de ${MAX_VIDEOS}.`);
+  }
+
+  for (const url of toAdd) {
+    const name = url.split('/').pop()?.split('?')[0] || url;
+    videos.push({
+      id: crypto.randomUUID(),
+      name,
+      previewUrl: url,
+      publicUrl: url,
+      status: 'done',
+      errorMsg: '',
+      file: null,
+      isObjectUrl: false,
+    });
+  }
+  $('videoUrlInput').value = '';
+  renderVideos();
+}
+
+$('addVideoUrlBtn').onclick = addVideoUrlsFromInput;
+$('videoUrlInput').onkeydown = (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); addVideoUrlsFromInput(); }
+};
+$('videoAsArray').onchange = updatePayloadPreview;
+$('clearVideos').onclick = () => {
+  for (const v of videos) {
+    if (v.isObjectUrl) URL.revokeObjectURL(v.previewUrl);
+  }
+  videos = [];
+  showVidWarn('');
+  renderVideos();
+};
+
+function removeVideo(id) {
+  const idx = videos.findIndex(v => v.id === id);
+  if (idx === -1) return;
+  if (videos[idx].isObjectUrl) URL.revokeObjectURL(videos[idx].previewUrl);
+  videos.splice(idx, 1);
+  renderVideos();
+}
+
+function renderVideos() {
+  const list = $('videoList');
+  const preset = getCurrentPreset();
+  const count = videos.length;
+
+  videoDrop.classList.toggle('disabled', count >= MAX_VIDEOS);
+  $('clearVideos').style.display = count > 0 ? 'inline-block' : 'none';
+
+  const vBadge = $('videoBadge');
+  if (count > 0) {
+    vBadge.textContent = `${count} video${count > 1 ? 's' : ''}`;
+    vBadge.classList.add('accent');
+  } else if (preset.requiresVideo) {
+    vBadge.textContent = 'Requerido';
+    vBadge.classList.add('accent');
+  } else {
+    vBadge.textContent = 'Opcional';
+    vBadge.classList.remove('accent');
+  }
+
+  list.innerHTML = '';
+  videos.forEach((item) => {
+    const row = document.createElement('div');
+    row.className = `video-item ${item.status}`;
+
+    const vid = document.createElement('video');
+    vid.className = 'video-thumb';
+    vid.src = item.previewUrl;
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.preload = 'metadata';
+    row.appendChild(vid);
+
+    const meta = document.createElement('div');
+    meta.className = 'video-meta';
+    const nameEl = document.createElement('div');
+    nameEl.className = 'video-name';
+    nameEl.textContent = item.name;
+    const subEl = document.createElement('div');
+    subEl.className = 'video-sub';
+    if (item.status === 'uploading') subEl.textContent = 'Subiendo video a Higgsfield…';
+    else if (item.status === 'error') subEl.textContent = item.errorMsg || 'Error al subir';
+    else subEl.textContent = item.publicUrl;
+    meta.append(nameEl, subEl);
+    row.appendChild(meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'video-actions';
+    if (item.status === 'uploading') {
+      const sp = document.createElement('div');
+      sp.className = 'spinner';
+      sp.style.borderColor = 'var(--line)';
+      sp.style.borderTopColor = 'var(--accent)';
+      actions.appendChild(sp);
+    } else if (item.status === 'error' && item.file) {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'thumb-retry';
+      retry.textContent = 'Reintentar';
+      retry.onclick = () => uploadSingleVideo(item);
+      actions.appendChild(retry);
+    }
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn-ghost-danger';
+    del.title = 'Quitar video';
+    del.textContent = '×';
+    del.onclick = () => removeVideo(item.id);
+    actions.appendChild(del);
+
+    row.appendChild(actions);
+    list.appendChild(row);
+  });
+
+  updatePayloadPreview();
+}
+
+// ---------- Galería de imágenes (hasta 30) ----------
+const drop = $('drop');
+const fileInput = $('file');
+
+drop.onclick = () => { if (images.length < MAX_IMAGES) fileInput.click(); };
+drop.onkeydown = (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && images.length < MAX_IMAGES) {
+    e.preventDefault();
+    fileInput.click();
+  }
+};
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => {
+  e.preventDefault();
+  if (images.length < MAX_IMAGES) drop.classList.add('over');
+}));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => {
+  e.preventDefault();
+  drop.classList.remove('over');
+}));
+drop.addEventListener('drop', e => {
+  if (e.dataTransfer.files?.length) handleFiles(Array.from(e.dataTransfer.files));
+});
+fileInput.onchange = () => {
+  if (fileInput.files?.length) handleFiles(Array.from(fileInput.files));
+  fileInput.value = '';
+};
+
+async function handleFiles(fileList) {
+  showWarn('');
+  showFormErr('');
+  const remaining = MAX_IMAGES - images.length;
+  if (remaining <= 0) {
+    showWarn(`Ya alcanzaste el límite máximo de ${MAX_IMAGES} imágenes.`);
+    return;
+  }
+
+  const validFiles = [];
+  let rejectedType = 0;
+  for (const f of fileList) {
+    if (ALLOWED_TYPES.has(f.type)) validFiles.push(f);
+    else rejectedType++;
+  }
+
+  let skippedLimit = 0;
+  const toUpload = validFiles.slice(0, remaining);
+  if (validFiles.length > remaining) skippedLimit = validFiles.length - remaining;
+
+  const notices = [];
+  if (rejectedType > 0) notices.push(`${rejectedType} archivo(s) ignorado(s) por formato no soportado.`);
+  if (skippedLimit > 0) notices.push(`Solo se agregaron ${toUpload.length} imagen(es) para no superar el límite de ${MAX_IMAGES}.`);
+  if (notices.length) showWarn(notices.join(' '));
+
+  if (!toUpload.length) return;
+
+  const newItems = toUpload.map((file) => ({
+    id: crypto.randomUUID(),
+    previewUrl: URL.createObjectURL(file),
+    publicUrl: '',
+    status: 'uploading',
+    errorMsg: '',
+    file,
+    isObjectUrl: true,
+  }));
+
+  images.push(...newItems);
+  renderGallery();
+
+  // Subir en paralelo con límite de concurrencia
+  let idx = 0;
+  const workers = Array.from({ length: Math.min(UPLOAD_CONCURRENCY, newItems.length) }, async () => {
+    while (idx < newItems.length) {
+      const item = newItems[idx++];
+      await uploadSingle(item);
+    }
+  });
+  await Promise.all(workers);
+}
+
+async function uploadSingle(item) {
+  item.status = 'uploading';
+  item.errorMsg = '';
+  renderGallery();
+  try {
+    const r = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': item.file.type },
+      body: item.file,
+    });
+    const d = await r.json();
+    if (!r.ok || !d.public_url) throw new Error(d.error || d.message || JSON.stringify(d));
+    item.publicUrl = d.public_url;
+    item.status = 'done';
+  } catch (e) {
+    item.status = 'error';
+    item.errorMsg = e.message;
+  }
+  renderGallery();
+}
+
+function addUrlsFromInput() {
+  showWarn('');
+  showFormErr('');
+  const raw = $('urlInput').value.trim();
+  if (!raw) return;
+
+  const candidates = raw.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
+  const valid = candidates.filter(u => /^https?:\/\/.+/i.test(u));
+  if (!valid.length) {
+    showWarn('Pega al menos una URL válida que empiece con https://');
+    return;
+  }
+
+  const remaining = MAX_IMAGES - images.length;
+  if (remaining <= 0) {
+    showWarn(`Ya alcanzaste el límite máximo de ${MAX_IMAGES} imágenes.`);
+    return;
+  }
+
+  const toAdd = valid.slice(0, remaining);
+  if (valid.length > remaining) {
+    showWarn(`Solo se agregaron ${toAdd.length} URL(s) por el límite de ${MAX_IMAGES} imágenes.`);
+  }
+
+  for (const url of toAdd) {
+    images.push({
+      id: crypto.randomUUID(),
+      previewUrl: url,
+      publicUrl: url,
+      status: 'done',
+      errorMsg: '',
+      file: null,
+      isObjectUrl: false,
+    });
+  }
+  $('urlInput').value = '';
+  renderGallery();
+}
+
+$('addUrlBtn').onclick = addUrlsFromInput;
+$('urlInput').onkeydown = (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); addUrlsFromInput(); }
+};
+
+$('clearImgs').onclick = () => {
+  for (const img of images) {
+    if (img.isObjectUrl) URL.revokeObjectURL(img.previewUrl);
+  }
+  images = [];
+  showWarn('');
+  renderGallery();
+};
+
+function removeImage(id) {
+  const idx = images.findIndex(i => i.id === id);
+  if (idx === -1) return;
+  if (images[idx].isObjectUrl) URL.revokeObjectURL(images[idx].previewUrl);
+  images.splice(idx, 1);
+  renderGallery();
+}
+
+function moveImage(id, delta) {
+  const idx = images.findIndex(i => i.id === id);
+  const next = idx + delta;
+  if (idx === -1 || next < 0 || next >= images.length) return;
+  [images[idx], images[next]] = [images[next], images[idx]];
+  renderGallery();
+}
+
+function renderGallery() {
+  const gallery = $('gallery');
+  const count = images.length;
+  const uploading = images.filter(i => i.status === 'uploading').length;
+  const done = images.filter(i => i.status === 'done').length;
+  const failed = images.filter(i => i.status === 'error').length;
+
+  const maxImgs = getCurrentPreset().maxImages;
+  $('imgCounter').textContent = `${count} / ${maxImgs} imágenes`;
+  drop.classList.toggle('disabled', count >= MAX_IMAGES);
+
+  if (count === 0) {
+    $('galleryBar').style.display = 'none';
+    gallery.innerHTML = '';
+    updatePayloadPreview();
+    return;
+  }
+
+  $('galleryBar').style.display = 'flex';
+  const parts = [];
+  if (done) parts.push(`${done} lista${done > 1 ? 's' : ''}`);
+  if (uploading) parts.push(`${uploading} subiendo…`);
+  if (failed) parts.push(`${failed} con error`);
+  $('upSummary').textContent = parts.join(' · ');
+
+  gallery.innerHTML = '';
+  images.forEach((item, index) => {
+    const card = document.createElement('div');
+    card.className = `thumb ${item.status}`;
+
+    const img = document.createElement('img');
+    img.src = item.previewUrl;
+    img.alt = `Referencia ${index + 1}`;
+    img.loading = 'lazy';
+    card.appendChild(img);
+
+    const idxBadge = document.createElement('span');
+    idxBadge.className = 'thumb-idx';
+    idxBadge.textContent = `#${index + 1}`;
+    card.appendChild(idxBadge);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'thumb-del';
+    delBtn.title = 'Quitar imagen';
+    delBtn.setAttribute('aria-label', `Quitar imagen ${index + 1}`);
+    delBtn.textContent = '×';
+    delBtn.onclick = () => removeImage(item.id);
+    card.appendChild(delBtn);
+
+    if (item.status === 'uploading') {
+      const ov = document.createElement('div');
+      ov.className = 'thumb-overlay';
+      ov.innerHTML = '<div class="spinner"></div><span>Subiendo…</span>';
+      card.appendChild(ov);
+    } else if (item.status === 'error') {
+      const ov = document.createElement('div');
+      ov.className = 'thumb-overlay';
+      ov.title = item.errorMsg || 'Error al subir';
+      const span = document.createElement('span');
+      span.textContent = 'Error';
+      ov.appendChild(span);
+      if (item.file) {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'thumb-retry';
+        retry.textContent = 'Reintentar';
+        retry.onclick = () => uploadSingle(item);
+        ov.appendChild(retry);
+      }
+      card.appendChild(ov);
+    } else {
+      const ctrls = document.createElement('div');
+      ctrls.className = 'thumb-controls';
+
+      const leftBtn = document.createElement('button');
+      leftBtn.type = 'button';
+      leftBtn.className = 'thumb-move';
+      leftBtn.title = 'Mover a la izquierda';
+      leftBtn.textContent = '←';
+      leftBtn.disabled = index === 0;
+      leftBtn.onclick = () => moveImage(item.id, -1);
+
+      const rightBtn = document.createElement('button');
+      rightBtn.type = 'button';
+      rightBtn.className = 'thumb-move';
+      rightBtn.title = 'Mover a la derecha';
+      rightBtn.textContent = '→';
+      rightBtn.disabled = index === images.length - 1;
+      rightBtn.onclick = () => moveImage(item.id, 1);
+
+      ctrls.append(leftBtn, rightBtn);
+      card.appendChild(ctrls);
+    }
+
+    gallery.appendChild(card);
+  });
+
+  updatePayloadPreview();
+}
+
+// ---------- Controles: Aspect Ratio, Duración, Resolución, Prompt ----------
+$('ratioGrid').addEventListener('click', (e) => {
+  const btn = e.target.closest('.ratio-btn');
+  if (!btn) return;
+  selectedRatio = btn.dataset.ratio;
+  $('ratioLabel').textContent = selectedRatio;
+  $('ratioGrid').querySelectorAll('.ratio-btn').forEach(b => {
+    const active = b === btn;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-checked', String(active));
+  });
+  updatePayloadPreview();
+});
+
+$('resGroup').addEventListener('click', (e) => {
+  const btn = e.target.closest('.seg-btn');
+  if (!btn) return;
+  selectedRes = btn.dataset.res;
+  $('resGroup').querySelectorAll('.seg-btn').forEach(b => {
+    const active = b === btn;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-checked', String(active));
+  });
+  updatePayloadPreview();
+});
+
+$('durationRange').oninput = () => {
+  $('duration').value = $('durationRange').value;
+  updatePayloadPreview();
+};
+$('duration').oninput = () => {
+  const v = Math.max(4, Math.min(30, Number($('duration').value) || 4));
+  $('durationRange').value = v;
+  updatePayloadPreview();
+};
+$('prompt').oninput = () => {
+  $('charCount').textContent = `${$('prompt').value.length} caracteres`;
+  updatePayloadPreview();
+};
+$('extra').oninput = updatePayloadPreview;
+
+// ---------- Enviar generación ----------
+$('go').onclick = async () => {
+  showFormErr('');
+  const preset = getCurrentPreset();
+
+  if (videos.some(v => v.status === 'uploading')) {
+    return showFormErr('Espera a que terminen de subir todos los videos.');
+  }
+  if (images.some(i => i.status === 'uploading')) {
+    return showFormErr('Espera a que terminen de subir todas las imágenes.');
+  }
+
+  const video_urls = videos.filter(v => v.status === 'done' && v.publicUrl).map(v => v.publicUrl);
+  if (preset.requiresVideo && !video_urls.length) {
+    return showFormErr('Sube al menos un video de referencia o pega su URL pública para Genjutsu Object Swap.');
+  }
+
+  const image_urls = images.filter(i => i.status === 'done' && i.publicUrl).map(i => i.publicUrl);
+  if (!image_urls.length) {
+    return showFormErr('Sube al menos una imagen o agrega una URL pública.');
+  }
+  if (image_urls.length > preset.maxImages) {
+    return showFormErr(`El máximo permitido para ${preset.label} es de ${preset.maxImages} imágenes.`);
+  }
+
+  const prompt = $('prompt').value.trim();
+  if (preset.requiresPrompt && !prompt) {
+    return showFormErr('Escribe un prompt para describir el video.');
+  }
+
+  if (preset.usesFormatControls) {
+    const duration = Math.max(4, Math.min(30, Math.round(Number($('duration').value) || 5)));
+    $('duration').value = duration;
+    $('durationRange').value = duration;
+  }
+
+  let extra = {};
+  if ($('extra').value.trim()) {
+    try { extra = JSON.parse($('extra').value); }
+    catch { return showFormErr('Los parámetros extra no son un JSON válido.'); }
+  }
+
+  const params = buildPayload(extra);
+  const endpoint = $('endpoint').value.trim();
+  if (!endpoint) return showFormErr('Indica un endpoint válido en Opciones avanzadas.');
+
+  const btn = $('go');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner" style="border-top-color:currentColor"></div><span>Enviando solicitud…</span>';
+
+  try {
+    const r = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint, params }),
+    });
+    const d = await r.json();
+    if (!r.ok || !d.request_id) throw new Error(d.error || d.message || d.detail || JSON.stringify(d));
+
+    const previewThumbs = images.filter(i => i.status === 'done' && i.publicUrl).map(i => i.publicUrl);
+    addJob(d.request_id, {
+      endpoint,
+      modelLabel: preset.label,
+      prompt: prompt || '(Sin prompt)',
+      aspect_ratio: params.aspect_ratio,
+      resolution: params.resolution,
+      duration: params.duration,
+      imageCount: image_urls.length,
+      videoCount: video_urls.length,
+      previewThumbs,
+    });
+  } catch (e) {
+    showFormErr('Error al enviar: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span>Generar video</span>';
+  }
+};
+
+// ---------- Estimación de tiempos y cronómetro ----------
+const TIME_STORE_KEY = 'hf-gen-times-v1';
+
+function loadTimeHistory() {
+  try { return JSON.parse(localStorage.getItem(TIME_STORE_KEY) || '{}'); }
+  catch { return {}; }
+}
+
+function recordCompletedDuration(endpoint, resolution, seconds) {
+  if (!seconds || seconds < 3 || seconds > 3600) return;
+  const hist = loadTimeHistory();
+  const key = `${endpoint}|${resolution || 'default'}`;
+  const list = Array.isArray(hist[key]) ? hist[key] : [];
+  list.push(Math.round(seconds));
+  hist[key] = list.slice(-10);
+  try { localStorage.setItem(TIME_STORE_KEY, JSON.stringify(hist)); } catch { /* ignore */ }
+}
+
+function getEstimatedSeconds(endpoint, resolution) {
+  const hist = loadTimeHistory();
+  const exact = hist[`${endpoint}|${resolution || 'default'}`];
+  if (Array.isArray(exact) && exact.length) {
+    return {
+      seconds: Math.round(exact.reduce((a, b) => a + b, 0) / exact.length),
+      calibrated: true,
+      samples: exact.length,
+    };
+  }
+  // Estimación inicial conservadora según resolución
+  const fallback = resolution === '1080p' ? 150 : resolution === '480p' ? 80 : 110;
+  return { seconds: fallback, calibrated: false, samples: 0 };
+}
+
+function formatClock(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+
+function formatHuman(totalSec) {
+  const s = Math.max(0, Math.round(totalSec));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return rem ? `${m}m ${rem}s` : `${m}m`;
+}
+
+// ---------- Seguimiento de resultados ----------
+function addJob(id, meta) {
+  $('empty')?.remove();
+  totalJobs++;
+  $('jobCount').textContent = `${totalJobs} ${totalJobs === 1 ? 'video' : 'videos'}`;
+
+  const el = document.createElement('div');
+  el.className = 'job';
+
+  const maxThumbs = 6;
+  const shownThumbs = meta.previewThumbs.slice(0, maxThumbs);
+  const extraCount = meta.previewThumbs.length - shownThumbs.length;
+
+  const chips = [];
+  if (meta.modelLabel) chips.push(`<span class="chip">${meta.modelLabel}</span>`);
+  if (meta.aspect_ratio) chips.push(`<span class="chip">${meta.aspect_ratio}</span>`);
+  if (meta.resolution) chips.push(`<span class="chip">${meta.resolution}</span>`);
+  if (meta.duration) chips.push(`<span class="chip">${meta.duration}s</span>`);
+  if (meta.videoCount) chips.push(`<span class="chip">${meta.videoCount} ${meta.videoCount === 1 ? 'video' : 'videos'} ref</span>`);
+  chips.push(`<span class="chip">${meta.imageCount} ${meta.imageCount === 1 ? 'imagen' : 'imágenes'}</span>`);
+
+  const est = getEstimatedSeconds(meta.endpoint, meta.resolution);
+  const estLabel = est.calibrated
+    ? `Est. restante (${est.samples} prev.): ~${formatClock(est.seconds)}`
+    : `Est. restante: ~${formatClock(est.seconds)}`;
+
+  el.innerHTML = `
+    <div class="job-head">
+      <span class="status-pill queued">En cola…</span>
+      <span class="job-time"></span>
+    </div>
+    <div class="job-timer">
+      <div class="timer-row">
+        <span class="timer-elapsed">⏱ 00:00</span>
+        <span class="timer-eta">${estLabel}</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+    </div>
+    <div class="job-chips">${chips.join('')}</div>
+    <div class="job-refs"></div>
+    <p class="job-prompt"></p>
+    <div class="out"></div>
+  `;
+
+  el.querySelector('.job-time').textContent = new Date().toLocaleTimeString();
+  el.querySelector('.job-prompt').textContent = meta.prompt;
+
+  const refsEl = el.querySelector('.job-refs');
+  shownThumbs.forEach(src => {
+    const im = document.createElement('img');
+    im.src = src;
+    im.alt = 'Ref';
+    refsEl.appendChild(im);
+  });
+  if (extraCount > 0) {
+    const more = document.createElement('span');
+    more.className = 'job-refs-more';
+    more.textContent = `+${extraCount}`;
+    refsEl.appendChild(more);
+  }
+
+  $('jobs').prepend(el);
+
+  // Cronómetro en vivo + cuenta regresiva estimada
+  const startedAt = Date.now();
+  const elapsedEl = el.querySelector('.timer-elapsed');
+  const etaEl = el.querySelector('.timer-eta');
+  const fillEl = el.querySelector('.progress-fill');
+
+  const timerState = {
+    startedAt,
+    intervalId: null,
+    stop(finalStatus) {
+      if (this.intervalId) {
+        clearInterval(this.intervalId);
+        this.intervalId = null;
+      }
+      const totalSec = (Date.now() - this.startedAt) / 1000;
+      elapsedEl.textContent = `⏱ ${formatClock(totalSec)}`;
+      if (finalStatus === 'completed') {
+        recordCompletedDuration(meta.endpoint, meta.resolution, totalSec);
+        etaEl.textContent = `Completado en ${formatHuman(totalSec)}`;
+        etaEl.className = 'timer-eta done';
+        fillEl.style.width = '100%';
+        fillEl.className = 'progress-fill';
+      } else {
+        etaEl.textContent = `Detenido tras ${formatHuman(totalSec)}`;
+        etaEl.className = 'timer-eta overtime';
+        fillEl.className = 'progress-fill failed';
+      }
+    },
+  };
+
+  const tick = () => {
+    const elapsedSec = (Date.now() - startedAt) / 1000;
+    elapsedEl.textContent = `⏱ ${formatClock(elapsedSec)}`;
+    const remaining = est.seconds - elapsedSec;
+    if (remaining > 0) {
+      const pct = Math.min(95, Math.round((elapsedSec / est.seconds) * 100));
+      fillEl.style.width = `${pct}%`;
+      etaEl.textContent = `Est. restante: ~${formatClock(remaining)}`;
+      etaEl.className = 'timer-eta';
+      fillEl.className = 'progress-fill';
+    } else {
+      fillEl.style.width = '95%';
+      fillEl.className = 'progress-fill overtime';
+      etaEl.textContent = `+${formatClock(-remaining)} sobre estimado`;
+      etaEl.className = 'timer-eta overtime';
+    }
+  };
+  timerState.intervalId = setInterval(tick, 1000);
+
+  poll(id, el, timerState, 0);
+}
+
+const LABELS = {
+  queued: 'En cola…',
+  in_progress: 'Generando…',
+  completed: 'Completado',
+  failed: 'Falló',
+  nsfw: 'Bloqueado por moderación',
+  canceled: 'Cancelado',
+};
+
+const MAX_POLL_ERRORS = 6;
+
+async function poll(id, el, timerState, consecutiveErrors = 0) {
+  const st = el.querySelector('.status-pill');
+  try {
+    const r = await fetch('/api/status/' + id);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || JSON.stringify(d));
+    consecutiveErrors = 0;
+    st.textContent = LABELS[d.status] || d.status;
+    st.className = 'status-pill ' + d.status;
+
+    if (d.status === 'completed') {
+      timerState.stop('completed');
+      const url = d.video?.url;
+      if (!url) {
+        el.querySelector('.out').innerHTML = `<div class="err-detail">Terminó, pero no vino URL de video: ${JSON.stringify(d)}</div>`;
+        return;
+      }
+      el.querySelector('.out').innerHTML = `
+        <video controls src="${url}"></video>
+        <div class="actions">
+          <a class="action-btn" href="${url}" target="_blank" rel="noopener">↗ Abrir video</a>
+          <button class="action-btn save-btn" type="button">💾 Guardar en videos/</button>
+          <span class="saved-note"></span>
+        </div>`;
+      const saveBtn = el.querySelector('.save-btn');
+      saveBtn.onclick = async () => {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Guardando…';
+        try {
+          const s = await fetch('/api/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url, name: id }),
+          });
+          const j = await s.json();
+          el.querySelector('.saved-note').textContent = s.ok ? 'Guardado en videos/' : 'Error: ' + j.error;
+          saveBtn.textContent = s.ok ? '✓ Guardado' : '💾 Reintentar';
+          if (!s.ok) saveBtn.disabled = false;
+        } catch (err) {
+          el.querySelector('.saved-note').textContent = 'Error: ' + err.message;
+          saveBtn.textContent = '💾 Reintentar';
+          saveBtn.disabled = false;
+        }
+      };
+      return;
+    }
+
+    if (!['queued', 'in_progress'].includes(d.status)) {
+      timerState.stop(d.status);
+      el.querySelector('.out').innerHTML = `<div class="err-detail">Respuesta: ${JSON.stringify(d)}</div>`;
+      return;
+    }
+  } catch (e) {
+    consecutiveErrors++;
+    st.textContent = `Error de consulta (${consecutiveErrors}/${MAX_POLL_ERRORS})`;
+    st.className = 'status-pill error';
+    if (consecutiveErrors >= MAX_POLL_ERRORS) {
+      timerState.stop('error');
+      const out = el.querySelector('.out');
+      out.innerHTML = `
+        <div class="err-detail">Se detuvo la consulta tras ${MAX_POLL_ERRORS} errores seguidos: ${e.message}</div>
+        <div class="actions"><button class="action-btn retry-poll-btn" type="button">↻ Reintentar consulta</button></div>`;
+      out.querySelector('.retry-poll-btn').onclick = () => {
+        out.innerHTML = '';
+        st.textContent = 'Consultando…';
+        st.className = 'status-pill in_progress';
+        poll(id, el, timerState, 0);
+      };
+      return;
+    }
+  }
+  setTimeout(() => poll(id, el, timerState, consecutiveErrors), 5000);
+}
+
+applyModelPreset('seedance');
+</script>
+</body>
+</html>
